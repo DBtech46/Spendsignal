@@ -37,7 +37,19 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-key-change-in-production')
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///spendsignal.db'
+
+# Database configuration - use PostgreSQL in production, SQLite for local development
+if os.getenv('DATABASE_URL'):
+    # Production: use PostgreSQL
+    database_url = os.getenv('DATABASE_URL')
+    # Fix postgres:// to postgresql:// for SQLAlchemy 2.0+
+    if database_url.startswith('postgres://'):
+        database_url = database_url.replace('postgres://', 'postgresql://', 1)
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+else:
+    # Development: use SQLite
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///spendsignal.db'
+
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
