@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Upgrade to Paid - SpendSignal{% endblock %}
+
+{% block content %}
+<div class="mb-4 text-center">
+    <h1 class="fw-bold mb-2">Unlock Full Power</h1>
+    <p class="lead text-muted">Free tier gets you started. Paid tier gets you serious results.</p>
+</div>
+
+<!-- Feature Comparison -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Feature</th>
+                    <th class="text-center">Free</th>
+                    <th class="text-center">Paid</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Bank Connection (Plaid)</strong></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Excel Upload</strong></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Basic Categorization</strong></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Red/Yellow/Green Signals</strong></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr class="table-light">
+                    <td><strong>Annualized Waste Projections</strong></td>
+                    <td class="text-center"><span class="badge bg-secondary">—</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr class="table-light">
+                    <td><strong>Trend Analysis (3-6 months)</strong></td>
+                    <td class="text-center"><span class="badge bg-secondary">—</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr class="table-light">
+                    <td><strong>Yellow Cap Enforcement</strong></td>
+                    <td class="text-center"><span class="badge bg-secondary">—</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr class="table-light">
+                    <td><strong>Green Inflation Monitoring</strong></td>
+                    <td class="text-center"><span class="badge bg-secondary">—</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr class="table-light">
+                    <td><strong>CSV/Excel Exports</strong></td>
+                    <td class="text-center"><span class="badge bg-secondary">—</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+                <tr class="table-light">
+                    <td><strong>Priority Support</strong></td>
+                    <td class="text-center"><span class="badge bg-secondary">—</span></td>
+                    <td class="text-center"><span class="badge bg-success">✓</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pricing Plans -->
+<div class="row mb-5">
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-bold text-center">
+                MONTHLY
+            </div>
+            <div class="card-body text-center">
+                <h1 class="fw-bold mb-2">$4.99</h1>
+                <p class="text-muted mb-4">per month, cancel anytime</p>
+                <button class="btn btn-primary btn-lg w-100 mb-3 subscribe-btn" data-plan="monthly">
+                    Choose Monthly
+                </button>
+                <small class="text-muted">No commitment. Easy cancellation.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning text-dark fw-bold text-center">
+                ANNUAL (BEST VALUE)
+            </div>
+            <div class="card-body text-center">
+                <h1 class="fw-bold mb-2">$49</h1>
+                <p class="text-muted mb-2">per year</p>
+                <p class="badge bg-success mb-4">Save 18% vs monthly</p>
+                <button class="btn btn-warning btn-lg w-100 mb-3 subscribe-btn" data-plan="annual">
+                    Choose Annual
+                </button>
+                <small class="text-muted">That's ~$4.08/month.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Why Upgrade? -->
+<div class="card mb-4 bg-light">
+    <div class="card-header fw-bold">
+        Why Upgrade?
+    </div>
+    <div class="card-body">
+        <p class="mb-3">
+            <strong>Paid tier enforces behavior change:</strong> Trend analysis shows if you're improving.
+            Cap enforcement stops yellow creep. Inflation monitoring protects your greens.
+        </p>
+        <p class="mb-3">
+            <strong>Real money math:</strong> If you cut $100/mo in reds (paid tier gives you discipline),
+            that's $1,200/year toward debt or savings—24x the annual cost of SpendSignal.
+        </p>
+        <p>
+            <strong>Peace of mind:</strong> You're not guessing at your finances. You're seeing facts,
+            tracking progress, and building wealth systematically.
+        </p>
+    </div>
+</div>
+
+<!-- Trust Section -->
+<div class="row text-center mb-4">
+    <div class="col-md-4 mb-3">
+        <div>
+            <h4 class="fw-bold text-success">No Upsell</h4>
+            <p class="text-muted small">Transparent pricing. These are the only two plans.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div>
+            <h4 class="fw-bold text-success">Easy Cancel</h4>
+            <p class="text-muted small">Change your mind? Cancel anytime. No penalties.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div>
+            <h4 class="fw-bold text-success">Your Data</h4>
+            <p class="text-muted small">No selling data. No ads. Plaid is read-only. We don't resell.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stripe Script -->
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+document.querySelectorAll('.subscribe-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const plan = this.dataset.plan;
+        fetch('{{ url_for("create_checkout_session") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan: plan })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                alert('Stripe not configured. Contact support.');
+                return;
+            }
+            const stripe = Stripe('pk_test_51QQnI0KQpE9j8ZBfzxJx8c7VW1Xr1T7x'); // Replace with your Stripe public key
+            stripe.redirectToCheckout({ sessionId: data.id });
+        })
+        .catch(e => alert('Error: ' + e));
+    });
+});
+</script>
+
+{% endblock %}

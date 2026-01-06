@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Red Alert - SpendSignal{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="fw-bold text-danger mb-2">Red Alert: Your Waste Spending</h1>
+    <p class="text-muted">These are your biggest money-wasters. Here's what to do about them.</p>
+</div>
+
+<!-- Total Red Spend -->
+<div class="card mb-4 bg-danger text-white">
+    <div class="card-body">
+        <h5 class="card-title fw-bold">Total Monthly Waste (Red)</h5>
+        <h2 class="fw-bold mb-2">${{ "%.2f"|format(total_red) }}/month</h2>
+        <p class="mb-0">
+            <strong class="text-warning">${{ "%.2f"|format(total_red * 12) }}/year</strong> - This is money that could transform your finances.
+        </p>
+    </div>
+</div>
+
+<!-- Reds by Amount -->
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white fw-bold">
+        Red Expenses (Ranked by Amount)
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Category</th>
+                    <th>Monthly</th>
+                    <th>Yearly</th>
+                    <th>% of Red</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for red in reds %}
+                <tr>
+                    <td class="fw-bold">{{ red.name }}</td>
+                    <td>${{ "%.2f"|format(red.amount) }}</td>
+                    <td class="text-danger fw-bold">${{ "%.2f"|format(red.amount * 12) }}</td>
+                    <td>{{ "%.1f"|format(red.amount / total_red * 100) }}%</td>
+                    <td>
+                        <span class="badge bg-danger">Cut This</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Actionable Suggestions -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white fw-bold">
+                Option 1: Emergency Fund
+            </div>
+            <div class="card-body">
+                <p class="mb-2">If you cut the #1 red ({{ reds[0].name if reds else 'item' }}):</p>
+                <ul class="list-unstyled small">
+                    <li>✓ Save ${{ "%.2f"|format((reds[0].amount if reds else 0) * 12) }}/year</li>
+                    <li>✓ Build 3-6 month emergency fund ({{ "%.1f"|format(((reds[0].amount if reds else 0) * 3 / (total_red if total_red > 0 else 1)) * 1) }} months if monthly spend stays same)</li>
+                    <li>✓ Break the paycheck-to-paycheck cycle</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white fw-bold">
+                Option 2: Debt Payoff (Snowball)
+            </div>
+            <div class="card-body">
+                <p class="mb-2">Redirect top red cuts to high-interest debt:</p>
+                <ul class="list-unstyled small">
+                    <li>✓ Pay ${{ "%.2f"|format(total_red) }} extra/month to debt</li>
+                    <li>✓ Eliminate interest spiral faster</li>
+                    <li>✓ Free up cash flow for next debt/savings goal</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark fw-bold">
+                Option 3: Invest for Growth
+            </div>
+            <div class="card-body">
+                <p class="mb-2">Move red cuts to high-yield savings or index funds:</p>
+                <ul class="list-unstyled small">
+                    <li>✓ High-yield savings: ~4-5% APY</li>
+                    <li>✓ ${{ "%.2f"|format(total_red * 12 * 0.05) }}/year passive income</li>
+                    <li>✓ Wealth compounds over time</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card border-secondary">
+            <div class="card-header bg-secondary text-white fw-bold">
+                Option 4: Reclassify (Be Honest)
+            </div>
+            <div class="card-body">
+                <p class="mb-2">Some reds might actually be yellows:</p>
+                <ul class="list-unstyled small">
+                    <li>✓ Move discretionary wants from red → yellow</li>
+                    <li>✓ Set caps on yellows to control them</li>
+                    <li>✓ True reds are things you regret immediately</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommended Actions -->
+<div class="card mb-4 bg-light">
+    <div class="card-header fw-bold">
+        Recommended Actions
+    </div>
+    <div class="card-body">
+        <ol>
+            {% for suggestion in suggestions %}
+            <li class="mb-2">{{ suggestion }}</li>
+            {% endfor %}
+        </ol>
+        <hr>
+        <p class="mb-0 text-muted small">
+            <strong>Reality Check:</strong> If you're honest about cutting reds, you can eliminate debt and build wealth fast.
+            This isn't about deprivation—it's about clarity. Every red should be a conscious choice or a mistake you're fixing.
+        </p>
+    </div>
+</div>
+
+<!-- Navigation -->
+<div class="d-flex gap-2">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+    <a href="{{ url_for('categories') }}" class="btn btn-outline-secondary">Reclassify Expenses</a>
+</div>
+
+{% endblock %}

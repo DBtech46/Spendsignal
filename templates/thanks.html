@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Thanks for Upgrading - SpendSignal{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-5 fw-bold mb-3">
+        <span style="font-size: 3em;">✓</span>
+    </h1>
+    <h2 class="fw-bold mb-2">Welcome to Paid SpendSignal!</h2>
+    <p class="lead text-muted mb-4">Your subscription is active. You now have access to all paid features.</p>
+
+    <div class="alert alert-success mb-4" role="alert">
+        <h5 class="fw-bold mb-2">What's Next:</h5>
+        <ul class="list-unstyled text-start" style="max-width: 500px; margin: 0 auto;">
+            <li class="mb-2">✓ View trends across your spending</li>
+            <li class="mb-2">✓ Enforce yellow caps to control wants</li>
+            <li class="mb-2">✓ Monitor greens for inflation</li>
+            <li class="mb-2">✓ Export your data anytime</li>
+            <li class="mb-2">✓ Get priority support</li>
+        </ul>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg mb-3">
+        Go to Dashboard
+    </a>
+
+    <p class="text-muted small">
+        Questions? <a href="#">Contact support</a> or email derek@spendsignal.app
+    </p>
+</div>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-8">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3">Pro Tips for Your First Week</h5>
+                <ol class="list-unstyled">
+                    <li class="mb-3">
+                        <strong>Review Your Reds:</strong>
+                        Go to <a href="{{ url_for('red_alert') }}">Red Alert</a> and identify the top 3 reds.
+                        These are your biggest opportunities.
+                    </li>
+                    <li class="mb-3">
+                        <strong>Set Yellow Caps:</strong>
+                        For wants (yellow), set realistic caps and justifications.
+                        This forces intentional spending.
+                    </li>
+                    <li class="mb-3">
+                        <strong>Track for 30 Days:</strong>
+                        Add new expenses as they happen. The trends will reveal patterns
+                        you didn't notice before.
+                    </li>
+                    <li class="mb-3">
+                        <strong>Calculate Your Emergency Fund:</strong>
+                        If you cut just 1 red, how long to save 3-6 months' expenses?
+                        Work backwards from that goal.
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

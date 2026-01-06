@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Categories - SpendSignal{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="fw-bold mb-2">Assign Signals to Categories</h1>
+    <p class="text-muted">Every category must be classified. No uncategorized allowed.</p>
+</div>
+
+<!-- File Upload -->
+<div class="card mb-4 bg-light">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3">Upload Expenses from Excel</h6>
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('upload_excel') }}">
+            <div class="input-group">
+                <input type="file" class="form-control" name="file" accept=".xlsx" required>
+                <button class="btn btn-outline-secondary" type="submit">Upload</button>
+            </div>
+            <small class="text-muted d-block mt-2">Format: Column A = Category Name, Column B = Amount</small>
+        </form>
+    </div>
+</div>
+
+<!-- Plaid Integration -->
+<div class="card mb-4 bg-light">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3">Connect Bank Account (Plaid)</h6>
+        <button id="plaidButton" class="btn btn-outline-secondary" type="button">
+            Link Bank Account
+        </button>
+        <small class="text-muted d-block mt-2">Reads transactions from last 90 days (read-only)</small>
+    </div>
+</div>
+
+<!-- Unassigned Categories -->
+{% if categories %}
+<div class="card mb-4 border-danger">
+    <div class="card-header bg-danger text-white fw-bold">
+        {{ categories|length }} Unassigned Categories
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold">{{ category.name }}</h6>
+                        <p class="card-text">
+                            <strong class="text-muted">Amount:</strong> ${{ "%.2f"|format(category.amount) }}
+                        </p>
+                        {% set suggestion = suggestions.get(category.name, 'Yellow') %}
+                        <p class="mb-3">
+                            <strong>Suggested:</strong>
+                            {% if suggestion == 'Green' %}
+                                <span class="badge bg-success">Green</span>
+                            {% elif suggestion == 'Yellow' %}
+                                <span class="badge bg-warning">Yellow</span>
+                            {% else %}
+                                <span class="badge bg-danger">Red</span>
+                            {% endif %}
+                        </p>
+
+                        <div class="btn-group w-100 mb-3" role="group">
+                            <input type="radio" class="btn-check" name="signal_{{ category.id }}" id="green_{{ category.id }}" value="Green">
+                            <label class="btn btn-outline-success" for="green_{{ category.id }}">Green</label>
+
+                            <input type="radio" class="btn-check" name="signal_{{ category.id }}" id="yellow_{{ category.id }}" value="Yellow" {% if suggestion == 'Yellow' %}checked{% endif %}>
+                            <label class="btn btn-outline-warning" for="yellow_{{ category.id }}">Yellow</label>
+
+                            <input type="radio" class="btn-check" name="signal_{{ category.id }}" id="red_{{ category.id }}" value="Red">
+                            <label class="btn btn-outline-danger" for="red_{{ category.id }}">Red</label>
+                        </div>
+
+                        <!-- Yellow-specific fields -->
+                        <div id="yellow_fields_{{ category.id }}" style="display: none;">
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Monthly Cap</label>
+                                <input type="number" class="form-control form-control-sm" placeholder="e.g., 100.00" step="0.01" class="cap_input" data-cat-id="{{ category.id }}">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Why This Cap?</label>
+                                <input type="text" class="form-control form-control-sm" placeholder="e.g., Treat, but limit" class="justification_input" data-cat-id="{{ category.id }}">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-sm btn-primary w-100 assign-btn" data-cat-id="{{ category.id }}">
+                            Assign Signal
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No unassigned categories. You're all set!
+</div>
+{% endif %}
+
+<!-- Assigned Categories - Display by Signal -->
+<div class="row">
+    <!-- Greens -->
+    {% if greens %}
+    <div class="col-lg-4 mb-4">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white fw-bold">
+                Greens ({{ greens|length }}) - ${{ "%.2f"|format(greens|map(attribute='amount')|sum) }}
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for cat in greens %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ cat.name }}</strong><br>
+                            <small class="text-muted">${{ "%.2f"|format(cat.amount) }}</small>
+                        </div>
+                        <span class="badge bg-success">Green</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Yellows -->
+    {% if yellows %}
+    <div class="col-lg-4 mb-4">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark fw-bold">
+                Yellows ({{ yellows|length }}) - ${{ "%.2f"|format(yellows|map(attribute='amount')|sum) }}
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for cat in yellows %}
+                    <li class="list-group-item">
+                        <strong>{{ cat.name }}</strong><br>
+                        <small class="text-muted">
+                            Amount: ${{ "%.2f"|format(cat.amount) }}
+                            {% if cat.cap %}| Cap: ${{ "%.2f"|format(cat.cap) }}{% endif %}
+                        </small>
+                        {% if cat.justification %}
+                        <br>
+                        <small class="text-muted"><em>{{ cat.justification }}</em></small>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Reds -->
+    {% if reds %}
+    <div class="col-lg-4 mb-4">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white fw-bold">
+                Reds ({{ reds|length }}) - ${{ "%.2f"|format(reds|map(attribute='amount')|sum) }}
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for cat in reds %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ cat.name }}</strong><br>
+                            <small class="text-muted">${{ "%.2f"|format(cat.amount) }}/mo = ${{ "%.2f"|format(cat.amount * 12) }}/yr</small>
+                        </div>
+                        <span class="badge bg-danger">Red</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if greens or yellows or reds %}
+<div class="mt-4">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">View Dashboard</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/plaid-link@4.0.0/bundle.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Yellow field visibility
+    document.querySelectorAll('[name^="signal_"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const catId = this.name.split('_')[1];
+            const yellowFields = document.getElementById(`yellow_fields_${catId}`);
+            if (this.value === 'Yellow') {
+                yellowFields.style.display = 'block';
+            } else {
+                yellowFields.style.display = 'none';
+            }
+        });
+    });
+
+    // Assign button
+    document.querySelectorAll('.assign-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const catId = this.dataset.catId;
+            const signal = document.querySelector(`input[name="signal_${catId}"]:checked`)?.value;
+
+            if (!signal) {
+                alert('Please select a signal');
+                return;
+            }
+
+            const data = { cat_id: catId, signal: signal };
+
+            if (signal === 'Yellow') {
+                data.cap = document.querySelector(`.cap_input[data-cat-id="${catId}"]`)?.value || 0;
+                data.justification = document.querySelector(`.justification_input[data-cat-id="${catId}"]`)?.value || '';
+            }
+
+            fetch('{{ url_for("categories") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            })
+            .catch(e => alert('Error: ' + e));
+        });
+    });
+
+    // Plaid Link
+    document.getElementById('plaidButton').addEventListener('click', function() {
+        fetch('{{ url_for("create_link_token") }}', { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Plaid not configured. Use Excel upload instead.');
+                    return;
+                }
+                if (window.Plaid) {
+                    Plaid.create({
+                        token: data.link_token,
+                        onSuccess: (publicToken) => {
+                            fetch('{{ url_for("exchange_public_token") }}', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ public_token: publicToken })
+                            })
+                            .then(r => r.json())
+                            .then(r => {
+                                if (r.success) {
+                                    alert('Bank connected! Transactions loaded.');
+                                    location.reload();
+                                }
+                            });
+                        },
+                        onLoad: () => {},
+                        onExit: () => {}
+                    }).open();
+                }
+            });
+    });
+});
+</script>
+{% endblock %}

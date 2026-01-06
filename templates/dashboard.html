@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SpendSignal{% endblock %}
+
+{% block content %}
+<!-- ===== STOPLIGHT HERO ===== -->
+<div class="text-center mb-5" style="padding: 2rem 0; animation: slideInDown 0.8s ease-out;">
+    <h1 class="mb-2" style="font-family: var(--font-display); font-size: 3.5rem; font-weight: 700; letter-spacing: -0.02em;">Your Spending Stoplight</h1>
+    <p class="text-muted" style="font-size: 1.1rem;">Stop. Slow Down. Go. Your money, your decision.</p>
+</div>
+
+<!-- Giant Stoplight -->
+<div class="stoplight-container">
+    <div class="stoplight">
+        <!-- Red Light -->
+        <div class="stoplight-light light-red {% if red_percent > 25 %}active{% endif %}" title="Waste Spending">
+            <span>🛑</span>
+        </div>
+        <div class="stoplight-label">STOP<br><strong>{{ red_percent }}%</strong></div>
+
+        <!-- Yellow Light -->
+        <div class="stoplight-light light-yellow {% if yellow_percent > 20 %}active{% endif %}" title="Discretionary Wants">
+            <span>⚠️</span>
+        </div>
+        <div class="stoplight-label">SLOW<br><strong>{{ yellow_percent }}%</strong></div>
+
+        <!-- Green Light -->
+        <div class="stoplight-light light-green {% if green_percent > 40 %}active{% endif %}" title="Essential Needs">
+            <span>✓</span>
+        </div>
+        <div class="stoplight-label">GO<br><strong>{{ green_percent }}%</strong></div>
+    </div>
+</div>
+
+<!-- ===== SIGNAL METRICS (4 Cards) ===== -->
+<div class="signal-metrics">
+    <!-- Green Card -->
+    <div class="metric-card" style="animation: fadeInUp 0.8s ease-out 0.1s both;">
+        <div class="metric-label">🟢 Essentials</div>
+        <div class="metric-value green">${{ "%.2f"|format(green_total) }}</div>
+        <div class="metric-percentage">{{ green_percent }}% | {{ green_percent }}% of income</div>
+    </div>
+
+    <!-- Yellow Card -->
+    <div class="metric-card" style="animation: fadeInUp 0.8s ease-out 0.2s both;">
+        <div class="metric-label">🟡 Wants</div>
+        <div class="metric-value yellow">${{ "%.2f"|format(yellow_total) }}</div>
+        <div class="metric-percentage">{{ yellow_percent }}% | Capped discretionary</div>
+    </div>
+
+    <!-- Red Card -->
+    <div class="metric-card" style="animation: fadeInUp 0.8s ease-out 0.3s both;">
+        <div class="metric-label">🔴 Waste</div>
+        <div class="metric-value red">${{ "%.2f"|format(red_total) }}</div>
+        <div class="metric-percentage">{{ red_percent }}% | OPPORTUNITY</div>
+    </div>
+
+    <!-- Total Card -->
+    <div class="metric-card" style="animation: fadeInUp 0.8s ease-out 0.4s both;">
+        <div class="metric-label">Total Monthly</div>
+        <div class="metric-value" style="color: var(--color-accent);">${{ "%.2f"|format(total) }}</div>
+        <div class="metric-percentage">All signals | This month</div>
+    </div>
+</div>
+
+<!-- ===== SIGNAL BREAKDOWN (Progress Visualization) ===== -->
+<div class="breakdown-section" style="animation: fadeInUp 0.8s ease-out 0.5s both;">
+    <h3 style="font-family: var(--font-display); font-size: 2rem; font-weight: 700;">Your Signal Breakdown</h3>
+
+    <div class="breakdown-row">
+        <div class="breakdown-label text-success">🟢 ESSENTIALS (Go)</div>
+        <span style="font-family: var(--font-mono); color: var(--color-green);">{{ green_percent }}% - ${{ "%.2f"|format(green_total) }}</span>
+    </div>
+    <div class="progress">
+        <div class="progress-bar bg-success" style="width: {{ green_percent }}%; min-width: 50px;">{{ green_percent }}%</div>
+    </div>
+
+    <div class="breakdown-row" style="margin-top: 2rem;">
+        <div class="breakdown-label text-warning">🟡 WANTS (Slow Down)</div>
+        <span style="font-family: var(--font-mono); color: var(--color-yellow);">{{ yellow_percent }}% - ${{ "%.2f"|format(yellow_total) }}</span>
+    </div>
+    <div class="progress">
+        <div class="progress-bar bg-warning" style="width: {{ yellow_percent }}%; min-width: 50px;">{{ yellow_percent }}%</div>
+    </div>
+
+    <div class="breakdown-row" style="margin-top: 2rem;">
+        <div class="breakdown-label text-danger">🔴 WASTE (Stop)</div>
+        <span style="font-family: var(--font-mono); color: var(--color-red);">{{ red_percent }}% - ${{ "%.2f"|format(red_total) }}</span>
+    </div>
+    <div class="progress">
+        <div class="progress-bar bg-danger" style="width: {{ red_percent }}%; min-width: 50px;">{{ red_percent }}%</div>
+    </div>
+</div>
+
+<!-- ===== ANNUALIZED WASTE ALERT ===== -->
+<div class="waste-alert" style="animation: scaleIn 0.8s ease-out 0.6s both;">
+    <h4 style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700;">⚠️ Your Annual Waste Projection</h4>
+    <div class="waste-amount">${{ "%.2f"|format(annualized_waste) }}/year</div>
+    <p class="waste-subtitle">This is real money leaving your life. Don't let it.</p>
+
+    <div class="waste-actions">
+        <div class="waste-action-item">
+            <span class="waste-action-icon">💰</span>
+            <div class="waste-action-text">
+                <strong>Build Emergency Fund:</strong> Cut just the top red expenses to save ${{ "%.0f"|format(red_total * 6) }} in 6 months
+            </div>
+        </div>
+        <div class="waste-action-item">
+            <span class="waste-action-icon">💳</span>
+            <div class="waste-action-text">
+                <strong>Debt Payoff:</strong> Redirect these savings to high-interest debt (eliminate interest spiral)
+            </div>
+        </div>
+        <div class="waste-action-item">
+            <span class="waste-action-icon">📈</span>
+            <div class="waste-action-text">
+                <strong>Invest Wisely:</strong> Move to high-yield savings (4-5% APY) = ${{ "%.0f"|format(annualized_waste * 0.05 / 12) }}/month passive income
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 50/30/20 TARGET ===== -->
+<div class="target-section" style="animation: fadeInUp 0.8s ease-out 0.7s both;">
+    <h4 style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700;">📊 Your Target Breakdown (50/30/20 Rule)</h4>
+    <div class="target-item">
+        <div class="target-label">
+            <span class="target-indicator green"></span>
+            <span>Essentials (50% target)</span>
+        </div>
+        <span style="font-family: var(--font-mono); font-weight: 600;">{{ green_percent }}% ({% if green_percent >= 45 and green_percent <= 55 %}<span style="color: var(--color-green);">✓ Perfect</span>{% elif green_percent < 45 %}<span style="color: var(--color-yellow);">→ Increase</span>{% else %}<span style="color: var(--color-red);">→ High</span>{% endif %})</span>
+    </div>
+    <div class="target-item">
+        <div class="target-label">
+            <span class="target-indicator yellow"></span>
+            <span>Wants (30% target)</span>
+        </div>
+        <span style="font-family: var(--font-mono); font-weight: 600;">{{ yellow_percent }}% ({% if yellow_percent >= 25 and yellow_percent <= 35 %}<span style="color: var(--color-green);">✓ Perfect</span>{% elif yellow_percent < 25 %}<span style="color: var(--color-green);">✓ Good</span>{% else %}<span style="color: var(--color-yellow);">→ Reduce</span>{% endif %})</span>
+    </div>
+    <div class="target-item">
+        <div class="target-label">
+            <span class="target-indicator red"></span>
+            <span>Waste (20% target)</span>
+        </div>
+        <span style="font-family: var(--font-mono); font-weight: 600;">{{ red_percent }}% ({% if red_percent <= 20 %}<span style="color: var(--color-green);">✓ Excellent</span>{% elif red_percent <= 30 %}<span style="color: var(--color-yellow);">→ Optimize</span>{% else %}<span style="color: var(--color-red);">⚠️ Cut This</span>{% endif %})</span>
+    </div>
+</div>
+
+<!-- ===== ACTION BUTTONS ===== -->
+<div class="action-buttons" style="animation: fadeInUp 0.8s ease-out 0.8s both;">
+    <a href="{{ url_for('categories') }}" class="btn btn-primary">📋 Manage Categories</a>
+    <a href="{{ url_for('red_alert') }}" class="btn btn-danger">🚨 View Red Alert</a>
+    {% if not is_paid %}
+    <a href="{{ url_for('subscribe') }}" class="btn btn-warning">⭐ Unlock Paid Features</a>
+    {% endif %}
+</div>
+
+<!-- ===== PAID FEATURE TEASER ===== -->
+{% if not is_paid %}
+<div class="alert" style="animation: slideInDown 0.8s ease-out 0.9s both;">
+    <strong>🔓 Paid Features Unlock:</strong> Full trend analysis, month-over-month comparisons, detailed category insights, bulk exports, and priority support.
+    <br><strong>Price:</strong> $4.99/month or $49/year (18% savings)
+    <br><a href="{{ url_for('subscribe') }}" class="alert-link" style="color: var(--color-accent);">Start 7-day free trial →</a>
+</div>
+{% endif %}
+
+<!-- ===== PHILOSOPHY MESSAGE ===== -->
+<div class="breakdown-section" style="text-align: center; margin-top: 3rem; border-color: var(--color-accent); animation: fadeInUp 0.8s ease-out 1s both;">
+    <p style="font-size: 1.1rem; margin: 0; line-height: 1.8;">
+        <strong>This isn't traditional budgeting.</strong> Forget rigid line items. Forget perfectionism.
+        <br><br>
+        <strong style="color: var(--color-green);">Green</strong> protects essentials. <strong style="color: var(--color-yellow);">Yellow</strong> caps wants. <strong style="color: var(--color-red);">Red</strong> shows where to cut.
+        <br><br>
+        <span style="color: var(--color-accent);">Every time you see red, you're at a stoplight. You decide: Do I go? Stop? Or slow down and think?</span>
+        <br><strong>That's real financial power.</strong>
+    </p>
+</div>
+
+{% endblock %}

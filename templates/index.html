@@ -1,0 +1,881 @@
+{% extends "base.html" %}
+
+{% block title %}SpendSignal - Control Your Spending{% endblock %}
+
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0a0e27;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  .container-wide {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 3rem;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(60px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes glow {
+    0%, 100% {
+      filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0));
+    }
+    50% {
+      filter: drop-shadow(0 0 30px rgba(16, 185, 129, 0.3));
+    }
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  @keyframes scaleInSmooth {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -1000px 0;
+    }
+    100% {
+      background-position: 1000px 0;
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes countUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    padding: 9rem 0 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 4.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    color: #ffffff;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    color: #b8c5d6;
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+    font-weight: 400;
+    animation: fadeInUp 0.8s ease-out 0.1s backwards;
+  }
+
+  .cta-group {
+    display: flex;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    animation: fadeInUp 0.8s ease-out 0.2s backwards;
+  }
+
+  .btn {
+    padding: 1rem 2.4rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: inherit;
+    transition: left 0.3s ease;
+    z-index: -1;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  .btn:active::after {
+    width: 300px;
+    height: 300px;
+  }
+
+  .btn-primary {
+    background: #10b981;
+    color: #0a0e27;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(16, 185, 129, 0.5);
+    background: #059669;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-secondary:hover {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.2);
+  }
+
+  .hero-image-wrapper {
+    animation: slideInRight 0.8s ease-out 0.3s backwards;
+  }
+
+  .hero-image {
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(16, 185, 129, 0.2), 0 0 40px rgba(16, 185, 129, 0.1);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .disclaimer {
+    font-size: 0.9rem;
+    color: #7a8599;
+    animation: fadeInUp 0.8s ease-out 0.3s backwards;
+  }
+
+  /* TRUST BAR */
+  .trust-bar {
+    background: rgba(20, 30, 60, 0.6);
+    backdrop-filter: blur(10px);
+    padding: 2rem 0;
+    border-top: 1px solid rgba(16, 185, 129, 0.1);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+  }
+
+  .trust-bar .container-wide {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .trust-item {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #b8c5d6;
+    animation: fadeInUp 0.8s ease-out;
+    transition: all 0.3s ease;
+  }
+
+  .trust-item:nth-child(1) { animation-delay: 0.4s; }
+  .trust-item:nth-child(2) { animation-delay: 0.5s; }
+  .trust-item:nth-child(3) { animation-delay: 0.6s; }
+  .trust-item:nth-child(4) { animation-delay: 0.7s; }
+
+  .trust-item:hover {
+    color: #10b981;
+    transform: scale(1.05);
+  }
+
+  .trust-item strong {
+    color: #10b981;
+    transition: all 0.3s ease;
+  }
+
+  /* FEATURES */
+  .features {
+    background: linear-gradient(135deg, #0f1535 0%, #1a2847 100%);
+    padding: 9rem 0;
+    position: relative;
+  }
+
+  .features::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .section-title {
+    text-align: center;
+    margin-bottom: 5rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .section-title h2 {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    animation: slideInDown 0.6s ease-out;
+  }
+
+  .section-subtitle {
+    font-size: 1.1rem;
+    color: #b8c5d6;
+    max-width: 600px;
+    margin: 0 auto;
+    animation: fadeInUp 0.8s ease-out 0.1s backwards;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feature-card {
+    background: linear-gradient(135deg, rgba(30, 40, 80, 0.8), rgba(20, 30, 60, 0.6));
+    backdrop-filter: blur(10px);
+    padding: 2.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(16, 185, 129, 0.1);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .feature-card:nth-child(1) { animation-delay: 0.1s; }
+  .feature-card:nth-child(2) { animation-delay: 0.2s; }
+  .feature-card:nth-child(3) { animation-delay: 0.3s; }
+  .feature-card:nth-child(4) { animation-delay: 0.4s; }
+  .feature-card:nth-child(5) { animation-delay: 0.5s; }
+  .feature-card:nth-child(6) { animation-delay: 0.6s; }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    transition: all 0.6s ease;
+  }
+
+  .feature-card:hover::before {
+    top: -30%;
+    right: -30%;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(16, 185, 129, 0.4);
+    background: linear-gradient(135deg, rgba(40, 50, 100, 0.9), rgba(30, 40, 70, 0.8));
+    box-shadow: 0 20px 60px rgba(16, 185, 129, 0.15);
+  }
+
+  .feature-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    width: 70px;
+    height: 70px;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(245, 158, 11, 0.1));
+    border-radius: 12px;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    position: relative;
+    z-index: 1;
+    animation: scaleInSmooth 0.6s ease-out;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .feature-card:hover .feature-icon {
+    transform: scale(1.15) rotateZ(-5deg);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(245, 158, 11, 0.2));
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  .feature-card h3 {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #ffffff;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feature-card p {
+    font-size: 1rem;
+    color: #b8c5d6;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HOW IT WORKS */
+  .how-it-works {
+    background: linear-gradient(135deg, #0a0e27 0%, #0f1535 100%);
+    padding: 9rem 0;
+    position: relative;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 4rem;
+  }
+
+  .step {
+    text-align: center;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .step:nth-child(1) { animation-delay: 0.2s; }
+  .step:nth-child(2) { animation-delay: 0.3s; }
+  .step:nth-child(3) { animation-delay: 0.4s; }
+
+  .step-number {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #10b981, #f59e0b, #ef4444);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+    animation: countUp 0.8s ease-out;
+    transition: all 0.4s ease;
+  }
+
+  .step:hover .step-number {
+    transform: scale(1.1);
+    background-position: 100% 0;
+  }
+
+  .step h3 {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #ffffff;
+  }
+
+  .step p {
+    font-size: 1rem;
+    color: #b8c5d6;
+    line-height: 1.7;
+  }
+
+  /* PRICING */
+  .pricing {
+    background: linear-gradient(135deg, #0f1535 0%, #1a2847 100%);
+    padding: 9rem 0;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .pricing-card {
+    background: linear-gradient(135deg, rgba(30, 40, 80, 0.8), rgba(20, 30, 60, 0.6));
+    backdrop-filter: blur(10px);
+    padding: 3rem;
+    border-radius: 16px;
+    border: 1px solid rgba(16, 185, 129, 0.1);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    animation: fadeInUp 0.8s ease-out;
+    overflow: hidden;
+  }
+
+  .pricing-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0) 0%, rgba(16, 185, 129, 0.1) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .pricing-card:hover::before {
+    opacity: 1;
+  }
+
+  .pricing-card:nth-child(1) { animation-delay: 0.1s; }
+  .pricing-card:nth-child(2) { animation-delay: 0.3s; }
+
+  .pricing-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(16, 185, 129, 0.3);
+    box-shadow: 0 20px 60px rgba(16, 185, 129, 0.15);
+  }
+
+  .pricing-card.featured {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 2px solid #10b981;
+    transform: scale(1.05);
+    box-shadow: 0 20px 60px rgba(16, 185, 129, 0.3);
+    animation: scaleInSmooth 0.8s ease-out 0.3s backwards;
+  }
+
+  .pricing-card.featured:hover {
+    transform: scale(1.05) translateY(-8px);
+    box-shadow: 0 30px 80px rgba(16, 185, 129, 0.4);
+  }
+
+  .pricing-card h3 {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #ffffff;
+  }
+
+  .price {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #ffffff;
+  }
+
+  .price-period {
+    font-size: 0.95rem;
+    color: #b8c5d6;
+    margin-bottom: 2rem;
+  }
+
+  .pricing-features {
+    list-style: none;
+    margin-bottom: 2rem;
+  }
+
+  .pricing-features li {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.95rem;
+    color: #b8c5d6;
+  }
+
+  .pricing-features li:last-child {
+    border-bottom: none;
+  }
+
+  .pricing-features li::before {
+    content: '✓ ';
+    color: #10b981;
+    font-weight: 600;
+    margin-right: 0.5rem;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    padding: 8rem 0;
+    text-align: center;
+    position: relative;
+  }
+
+  .cta-section::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #ffffff;
+    position: relative;
+    z-index: 1;
+    animation: slideInDown 0.8s ease-out;
+  }
+
+  .cta-section p {
+    font-size: 1.15rem;
+    color: #b8c5d6;
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeInUp 0.8s ease-out 0.1s backwards;
+  }
+
+  .cta-section .btn {
+    animation: scaleInSmooth 0.8s ease-out 0.2s backwards;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .hero-grid, .features-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+    }
+
+    .section-title h2 {
+      font-size: 2.2rem;
+    }
+
+    .cta-group {
+      flex-direction: column;
+    }
+
+    .btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .pricing-card.featured {
+      transform: scale(1);
+    }
+
+    .pricing-card.featured:hover {
+      transform: scale(1) translateY(-8px);
+    }
+
+    .container-wide {
+      padding: 0 1.5rem;
+    }
+  }
+</style>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container-wide">
+    <div class="hero-grid">
+      <div>
+        <h1>See It. Own It. Change It.</h1>
+        <p class="hero-subtitle">
+          Forget rigid budgeting. The stoplight system transforms how you think about money—categorize wants, needs, and essentials. Make smarter financial decisions instantly. No spreadsheets. No perfectionism required.
+        </p>
+        <div class="cta-group">
+          <a href="/register" class="btn btn-primary">Start Free Now</a>
+          <a href="#features" class="btn btn-secondary">See How →</a>
+        </div>
+        <p class="disclaimer">No credit card required. Free forever.</p>
+      </div>
+      <div class="hero-image-wrapper">
+        <img src="{{ url_for('static', filename='images/stoplight.jpg') }}" alt="SpendSignal" class="hero-image">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="container-wide">
+    <div class="trust-item"><strong>✓ Read-Only Access</strong></div>
+    <div class="trust-item"><strong>✓ No Data Sold</strong></div>
+    <div class="trust-item"><strong>✓ No Upsells</strong></div>
+    <div class="trust-item"><strong>✓ Cancel Anytime</strong></div>
+  </div>
+</div>
+
+<!-- WHY STOPLIGHT IS DIFFERENT -->
+<section style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(239, 68, 68, 0.05) 100%); padding: 6rem 0; border-top: 1px solid rgba(16, 185, 129, 0.1); border-bottom: 1px solid rgba(16, 185, 129, 0.1);">
+  <div class="container-wide">
+    <div style="max-width: 900px; margin: 0 auto; text-align: center; animation: fadeInUp 0.8s ease-out;">
+      <h2 style="font-family: 'Clash Display', sans-serif; font-size: 2.5rem; font-weight: 700; color: #ffffff; margin-bottom: 2rem; letter-spacing: -0.02em;">Why Stoplight Thinking Changes Everything</h2>
+      <p style="font-size: 1.1rem; color: #b8c5d6; line-height: 1.8; margin-bottom: 3rem;">
+        Traditional budgets are <strong style="color: #ef4444;">rigid</strong>—they demand perfection and punish you for one week off-track. SpendSignal is different. It's not about hitting exact numbers. It's about <strong style="color: #10b981;">clarity</strong>.
+      </p>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; animation: fadeInUp 0.8s ease-out 0.1s backwards;">
+        <!-- Traditional Budgeting -->
+        <div style="background: rgba(239, 68, 68, 0.1); border: 2px solid rgba(239, 68, 68, 0.2); border-radius: 16px; padding: 2.5rem; text-align: left;">
+          <h3 style="font-family: 'Clash Display', sans-serif; font-size: 1.5rem; font-weight: 700; color: #ef4444; margin-bottom: 1.5rem;">Traditional Budgeting</h3>
+          <ul style="list-style: none; color: #b8c5d6; line-height: 2;">
+            <li style="margin-bottom: 1rem;">❌ Rigid categories (Dining: $150/mo)</li>
+            <li style="margin-bottom: 1rem;">❌ One week overspend = everything fails</li>
+            <li style="margin-bottom: 1rem;">❌ Requires constant tracking & updating</li>
+            <li style="margin-bottom: 1rem;">❌ Perfectionism → burnout → quit</li>
+            <li>❌ No framework for *why* you're spending</li>
+          </ul>
+        </div>
+
+        <!-- SpendSignal -->
+        <div style="background: rgba(16, 185, 129, 0.1); border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 16px; padding: 2.5rem; text-align: left;">
+          <h3 style="font-family: 'Clash Display', sans-serif; font-size: 1.5rem; font-weight: 700; color: #10b981; margin-bottom: 1.5rem;">SpendSignal Approach</h3>
+          <ul style="list-style: none; color: #b8c5d6; line-height: 2;">
+            <li style="margin-bottom: 1rem;">✓ Red/Yellow/Green = signal-based</li>
+            <li style="margin-bottom: 1rem;">✓ One red week? Adjust & move on</li>
+            <li style="margin-bottom: 1rem;">✓ Set it & forget it (mostly)</li>
+            <li style="margin-bottom: 1rem;">✓ Clarity over perfection</li>
+            <li>✓ Decision-making framework built in</li>
+          </ul>
+        </div>
+      </div>
+
+      <p style="font-size: 1.1rem; color: #b8c5d6; margin-top: 3rem; line-height: 1.8;">
+        When you see <span style="color: #ef4444; font-weight: 700;">RED</span>, you're at a stoplight. <br>
+        <strong>You decide:</strong> Do I go? Stop? Or slow down and think?<br>
+        That's real financial power.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container-wide">
+    <div class="section-title">
+      <h2>Everything Built In</h2>
+      <p class="section-subtitle">No more guessing. No more spreadsheets. Just clarity.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🚦</div>
+        <h3>Stoplight Decision Framework</h3>
+        <p>Red = Waste (cut it). Yellow = Wants (cap it). Green = Essentials (protect it). Real-time financial decision-making.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Annualized Waste Projection</h3>
+        <p>See your monthly waste × 12. That $200/month coffee habit becomes $2,400/year. Reality hits different.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>50/30/20 Built In</h3>
+        <p>Based on proven financial framework. Know if you're overindexing on wants or protecting essentials.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔴</div>
+        <h3>Red Alert Analysis</h3>
+        <p>Instant insights on your waste category. Stop bleeding money. Get actionable cuts.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Your Privacy, Guaranteed</h3>
+        <p>Read-only bank access. We never touch your money. Your data stays yours.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⭐</div>
+        <h3>Trends & Advanced Insights</h3>
+        <p>Paid features unlock trend analysis, month-over-month patterns, and bulk exports. $4.99/month.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works">
+  <div class="container-wide">
+    <div class="section-title">
+      <h2>From Data to Decisions in Minutes</h2>
+      <p class="section-subtitle">No complexity. No spreadsheets. Just honest financial clarity.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-number">01</div>
+        <h3>Connect Your Bank</h3>
+        <p>Link your account (read-only). We see your transactions. Nothing else. Your data stays private.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">02</div>
+        <h3>Categorize with Signals</h3>
+        <p>Is this Red (waste), Yellow (wants), or Green (essentials)? We suggest. You decide. Done.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">03</div>
+        <h3>Make Real Decisions</h3>
+        <p>See your stoplight. Your annual waste. Your opportunities. Make one conscious decision that changes everything.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing">
+  <div class="container-wide">
+    <div class="section-title">
+      <h2>Simple Pricing</h2>
+      <p class="section-subtitle">Start free. Upgrade when you want more.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3>Free</h3>
+        <div class="price">$0</div>
+        <div class="price-period">/month, forever</div>
+        <ul class="pricing-features">
+          <li>Connect 1 bank account</li>
+          <li>Stoplight dashboard</li>
+          <li>Basic categorization</li>
+        </ul>
+        <a href="/register" class="btn btn-secondary" style="width: 100%; text-align: center;">Start Free</a>
+      </div>
+      <div class="pricing-card featured">
+        <h3>Pro</h3>
+        <div class="price">$4.99</div>
+        <div class="price-period">/month or $49/year</div>
+        <ul class="pricing-features">
+          <li>Everything in Free</li>
+          <li>Trend analysis & trends</li>
+          <li>Bulk exports (CSV)</li>
+          <li>Advanced insights</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="/register" class="btn btn-primary" style="width: 100%; text-align: center; background: white; color: #10b981;">Start Free Trial</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container-wide">
+    <h2>Think Different About Money</h2>
+    <p>Stoplight thinking transforms your financial decisions. Not rigid budgets. Not perfectionism. Just honest clarity.</p>
+    <a href="/register" class="btn btn-primary">Start Free Now</a>
+  </div>
+</section>
+
+{% endblock %}
