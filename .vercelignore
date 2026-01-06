@@ -8,7 +8,6 @@ DEPLOYMENT_CHECKLIST.md
 NEXT_STEPS.md
 PROJECT_FILES.md
 claude.md
-images/
 sample_budget.csv
 .env
 .env.local

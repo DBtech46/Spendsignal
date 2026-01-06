@@ -1,7 +1,22 @@
 {
   "buildCommand": "pip install -r requirements.txt",
   "framework": "flask",
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/images/(.*)",
+      "destination": "/images/$1"
+    },
     {
       "source": "/(.*)",
       "destination": "/api/index.py"
